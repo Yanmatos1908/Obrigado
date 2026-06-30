@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yan Matos — Serviço Concluído</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg: #0b0d10;
+    --bg-soft: #12151a;
+    --line: #232830;
+    --text: #e9edf1;
+    --text-dim: #8b94a3;
+    --accent: #5ee6c1;
+    --accent-dim: #2a4a42;
+    --mono: 'JetBrains Mono', 'Fira Code', monospace;
+    --sans: 'Inter', -apple-system, sans-serif;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html,body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  .scanlines{
+    position:fixed; inset:0; pointer-events:none; z-index:50;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+    mix-blend-mode:overlay;
+  }
+
+  .grid-bg{
+    position:fixed; inset:0; z-index:0;
+    background-image:
+      linear-gradient(rgba(94,230,193,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(94,230,193,0.04) 1px, transparent 1px);
+    background-size:42px 42px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 30%, transparent 75%);
+  }
+
+  .wrap{
+    position:relative; z-index:1;
+    max-width:640px;
+    margin:0 auto;
+    padding:64px 24px 80px;
+  }
+
+  /* CAPA / LOGO */
+  .cover{
+    display:flex; flex-direction:column; align-items:center;
+    text-align:center;
+    padding-bottom:48px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:48px;
+    opacity:0;
+    animation: rise 0.8s ease forwards;
+  }
+
+  .logo{
+    width:88px; height:88px;
+    border-radius:18px;
+    background: linear-gradient(155deg, #161b20, #0d1013);
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+    margin-bottom:22px;
+    box-shadow: 0 0 0 1px rgba(94,230,193,0.05), 0 20px 40px -20px rgba(0,0,0,0.6);
+  }
+  .logo::before{
+    content:'';
+    position:absolute; inset:-1px;
+    border-radius:18px;
+    padding:1px;
+    background: conic-gradient(from var(--ang,0deg), transparent 0%, var(--accent) 8%, transparent 18%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: spin 4s linear infinite;
+  }
+  @keyframes spin{ to{ --ang:360deg; } }
+  @property --ang{ syntax:'<angle>'; inherits:false; initial-value:0deg; }
+
+  .logo-mark{
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:28px;
+    letter-spacing:1px;
+    color:var(--accent);
+    position:relative; z-index:1;
+  }
+
+  .brand-name{
+    font-size:22px;
+    font-weight:800;
+    letter-spacing:0.5px;
+  }
+  .brand-tag{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin-top:6px;
+  }
+
+  @keyframes rise{
+    from{ opacity:0; transform:translateY(14px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  /* TERMINAL HEADER */
+  .term{
+    background:var(--bg-soft);
+    border:1px solid var(--line);
+    border-radius:12px;
+    overflow:hidden;
+    margin-bottom:40px;
+    opacity:0;
+    animation: rise 0.8s ease 0.15s forwards;
+  }
+  .term-bar{
+    display:flex; align-items:center; gap:8px;
+    padding:11px 14px;
+    background:#0d1013;
+    border-bottom:1px solid var(--line);
+  }
+  .dot{ width:10px; height:10px; border-radius:50%; }
+  .dot.r{ background:#ff5f57; }
+  .dot.y{ background:#febc2e; }
+  .dot.g{ background:#28c840; }
+  .term-title{
+    margin-left:auto; margin-right:auto;
+    font-family:var(--mono); font-size:12px; color:var(--text-dim);
+    transform:translateX(-18px);
+  }
+  .term-body{
+    padding:18px 20px 20px;
+    font-family:var(--mono);
+    font-size:13px;
+    line-height:1.9;
+    color:var(--text-dim);
+  }
+  .term-body .ok{ color:var(--accent); }
+  .term-body .ln{ display:flex; gap:10px; opacity:0; animation: fadein 0.4s ease forwards; }
+  .term-body .ln:nth-child(1){ animation-delay:0.6s; }
+  .term-body .ln:nth-child(2){ animation-delay:1.0s; }
+  .term-body .ln:nth-child(3){ animation-delay:1.4s; }
+  .term-body .ln:nth-child(4){ animation-delay:1.8s; }
+  .term-body .pfx{ color:#3d4654; flex-shrink:0; }
+  @keyframes fadein{ to{ opacity:1; } }
+
+  .cursor{
+    display:inline-block; width:7px; height:14px; background:var(--accent);
+    margin-left:2px; vertical-align:-2px;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  /* MAIN MESSAGE */
+  .headline{
+    font-size:34px;
+    font-weight:800;
+    line-height:1.18;
+    letter-spacing:-0.5px;
+    margin-bottom:18px;
+    opacity:0;
+    animation: rise 0.8s ease 0.3s forwards;
+  }
+  .headline em{
+    font-style:normal;
+    color:var(--accent);
+  }
+
+  .body-text{
+    font-size:16px;
+    line-height:1.75;
+    color:var(--text-dim);
+    margin-bottom:36px;
+    opacity:0;
+    animation: rise 0.8s ease 0.42s forwards;
+  }
+  .body-text strong{ color:var(--text); font-weight:600; }
+
+  /* SERVICE CARD */
+  .card{
+    background:var(--bg-soft);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:24px 24px 22px;
+    margin-bottom:32px;
+    opacity:0;
+    animation: rise 0.8s ease 0.54s forwards;
+  }
+  .card-head{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .card-eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--text-dim);
+  }
+  .status{
+    display:flex; align-items:center; gap:7px;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--accent);
+    background:rgba(94,230,193,0.08);
+    border:1px solid rgba(94,230,193,0.2);
+    padding:5px 10px;
+    border-radius:20px;
+  }
+  .status .pulse{
+    width:6px; height:6px; border-radius:50%; background:var(--accent);
+    box-shadow:0 0 0 0 rgba(94,230,193,0.6);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%{ box-shadow:0 0 0 0 rgba(94,230,193,0.5); }
+    70%{ box-shadow:0 0 0 7px rgba(94,230,193,0); }
+    100%{ box-shadow:0 0 0 0 rgba(94,230,193,0); }
+  }
+
+  .checklist{ display:flex; flex-direction:column; gap:13px; }
+  .check-item{
+    display:flex; align-items:center; gap:12px;
+    font-size:14.5px;
+    color:var(--text);
+  }
+  .check-icon{
+    width:20px; height:20px; flex-shrink:0;
+    border-radius:6px;
+    background:var(--accent-dim);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .check-icon svg{ width:12px; height:12px; }
+
+  .divider-row{
+    display:grid; grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin-top:20px;
+    padding-top:18px;
+    border-top:1px dashed var(--line);
+  }
+  .meta-label{
+    font-family:var(--mono); font-size:10.5px; letter-spacing:1.5px;
+    text-transform:uppercase; color:#5a6372; margin-bottom:4px;
+  }
+  .meta-value{ font-size:14px; font-weight:600; }
+
+  /* SIGNATURE */
+  .sig{
+    display:flex; align-items:center; gap:14px;
+    margin-bottom:40px;
+    opacity:0;
+    animation: rise 0.8s ease 0.66s forwards;
+  }
+  .sig-line{ flex:1; height:1px; background:var(--line); }
+  .sig-text{
+    font-family:var(--mono); font-size:12px; color:var(--text-dim);
+    white-space:nowrap;
+  }
+  .sig-text b{ color:var(--accent); }
+
+  /* CTA */
+  .cta-row{
+    display:flex; gap:12px; flex-wrap:wrap;
+    opacity:0;
+    animation: rise 0.8s ease 0.78s forwards;
+  }
+  .btn{
+    flex:1; min-width:180px;
+    text-align:center;
+    padding:14px 20px;
+    border-radius:10px;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--text);
+    transition: all 0.25s ease;
+    text-decoration:none;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .btn.primary{
+    background:var(--accent);
+    color:#06120e;
+    border-color:var(--accent);
+  }
+  .btn:hover{ transform:translateY(-2px); }
+  .btn.primary:hover{ box-shadow:0 10px 28px -10px rgba(94,230,193,0.5); }
+  .btn:not(.primary):hover{ border-color:#3a4452; background:rgba(255,255,255,0.02); }
+
+  /* footer */
+  .footer{
+    margin-top:56px;
+    text-align:center;
+    font-family:var(--mono);
+    font-size:11px;
+    color:#4b5360;
+    letter-spacing:0.5px;
+    opacity:0;
+    animation: rise 0.8s ease 0.9s forwards;
+  }
+  .footer .yan{ color:var(--text-dim); }
+
+  @media (max-width:480px){
+    .headline{ font-size:27px; }
+    .wrap{ padding:44px 18px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="scanlines"></div>
+
+<div class="wrap">
+
+  <!-- CAPA / LOGO -->
+  <div class="cover">
+    <div class="logo">
+      <span class="logo-mark">YM</span>
+    </div>
+    <div class="brand-name">Yan Matos</div>
+    <div class="brand-tag">Suporte &amp; Manutenção de Computadores</div>
+  </div>
+
+  <!-- TERMINAL -->
+  <div class="term">
+    <div class="term-bar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="term-title">processo.log</span>
+    </div>
+    <div class="term-body">
+      <div class="ln"><span class="pfx">$</span><span>formatando disco... <span class="ok">concluído</span></span></div>
+      <div class="ln"><span class="pfx">$</span><span>instalando Windows 10... <span class="ok">concluído</span></span></div>
+      <div class="ln"><span class="pfx">$</span><span>verificando integridade... <span class="ok">ok</span></span></div>
+      <div class="ln"><span class="pfx">$</span><span>status: <span class="ok">pronto para uso</span><span class="cursor"></span></span></div>
+    </div>
+  </div>
+
+  <!-- HEADLINE -->
+  <h1 class="headline">Obrigado por confiar o seu notebook a <em>mim</em>.</h1>
+
+  <p class="body-text">
+    Cada máquina que passa pelas minhas mãos carrega um pouco de confiança de quem a entrega — e isso eu não levo de forma leve.
+    O seu notebook foi formatado e reinstalado do zero, com cuidado e atenção em cada etapa, do início ao fim.
+    <strong>Obrigado por escolher meus serviços.</strong>
+  </p>
+
+  <!-- SERVICE CARD -->
+  <div class="card">
+    <div class="card-head">
+      <span class="card-eyebrow">Resumo do serviço</span>
+      <span class="status"><span class="pulse"></span>Finalizado</span>
+    </div>
+
+    <div class="checklist">
+      <div class="check-item">
+        <span class="check-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#5ee6c1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        Formatação completa do disco
+      </div>
+      <div class="check-item">
+        <span class="check-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#5ee6c1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        Reinstalação do Windows 10
+      </div>
+      <div class="check-item">
+        <span class="check-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#5ee6c1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        Sistema testado e pronto para uso
+      </div>
+    </div>
+
+    <div class="divider-row">
+      <div>
+        <div class="meta-label">Serviço</div>
+        <div class="meta-value">Formatação + Windows 10</div>
+      </div>
+      <div>
+        <div class="meta-label">Técnico responsável</div>
+        <div class="meta-value">Antonio Yan</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIGNATURE -->
+  <div class="sig">
+    <span class="sig-line"></span>
+    <span class="sig-text">com cuidado, <b>Yan Matos</b></span>
+    <span class="sig-line"></span>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-row">
+    <a href="https://wa.me/5585992068251" target="_blank" class="btn primary">Falar comigo no WhatsApp</a>
+    <a href="#" class="btn" id="downloadBtn">Baixar recibo (PDF)</a>
+  </div>
+
+  <div class="footer">
+    <span class="yan">Yan Matos</span> · Tecnologia tratada com cuidado pessoal · 2026
+  </div>
+
+</div>
+
+<script>
+document.getElementById('downloadBtn').addEventListener('click', function(e){
+  e.preventDefault();
+  try{
+  // ---- Gerador de PDF simples, sem bibliotecas externas ----
+  function buildPDF(lines) {
+    // lines: array de { text, x, y, size, bold }
+    let content = 'BT\n';
+    lines.forEach(l => {
+      const font = l.bold ? '/F2' : '/F1';
+      content += `${font} ${l.size} Tf\n1 0 0 1 ${l.x} ${l.y} Tm\n(${escapePdfText(l.text)}) Tj\n`;
+    });
+    content += 'ET';
+
+    const objects = [];
+    objects.push('<< /Type /Catalog /Pages 2 0 R >>');
+    objects.push('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>');
+    objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+    objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+    objects.push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+
+    let pdf = '%PDF-1.4\n';
+    const offsets = [0];
+    objects.forEach((obj, i) => {
+      offsets.push(pdf.length);
+      pdf += `${i + 1} 0 obj\n${obj}\nendobj\n`;
+    });
+
+    const xrefStart = pdf.length;
+    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i <= objects.length; i++) {
+      pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    }
+    pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+    return pdf;
+  }
+
+  function escapePdfText(str) {
+    return str.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+  }
+
+  const today = new Date().toLocaleDateString('pt-BR');
+
+  const lines = [
+    { text: 'Yan Matos', x: 56, y: 770, size: 18, bold: true },
+    { text: 'Suporte & Manutencao de Computadores', x: 56, y: 752, size: 9 },
+
+    { text: 'Recibo de Servico', x: 56, y: 700, size: 16, bold: true },
+
+    { text: 'Obrigado por confiar o seu notebook aos meus servicos.', x: 56, y: 666, size: 11 },
+    { text: 'Abaixo esta o resumo do que foi realizado, com cuidado', x: 56, y: 650, size: 11 },
+    { text: 'e atencao em cada etapa.', x: 56, y: 634, size: 11 },
+
+    { text: 'RESUMO DO SERVICO', x: 56, y: 590, size: 10, bold: true },
+    { text: '- Formatacao completa do disco', x: 56, y: 568, size: 11 },
+    { text: '- Reinstalacao do Windows 10', x: 56, y: 550, size: 11 },
+    { text: '- Sistema testado e pronto para uso', x: 56, y: 532, size: 11 },
+
+    { text: 'Servico:', x: 56, y: 496, size: 9, bold: true },
+    { text: 'Formatacao + Windows 10', x: 56, y: 480, size: 11 },
+
+    { text: 'Tecnico responsavel:', x: 320, y: 496, size: 9, bold: true },
+    { text: 'Antonio Yan', x: 320, y: 480, size: 11 },
+
+    { text: '- com cuidado, Yan Matos', x: 56, y: 430, size: 11 },
+
+    { text: 'WhatsApp: (85) 99206-8251', x: 56, y: 70, size: 9 },
+    { text: today, x: 480, y: 70, size: 9 },
+  ];
+
+  const pdfString = buildPDF(lines);
+
+  // Converte string binária para Uint8Array (necessário para Blob de PDF válido)
+  const bytes = new Uint8Array(pdfString.length);
+  for (let i = 0; i < pdfString.length; i++) {
+    bytes[i] = pdfString.charCodeAt(i) & 0xff;
+  }
+
+  const blob = new Blob([bytes], { type: 'application/pdf' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'recibo-yan-matos.pdf';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  } catch(err){
+    alert('Não foi possível gerar o PDF: ' + err.message);
+    console.error(err);
+  }
+});
+</script>
+
+</body>
+</html>
